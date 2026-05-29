@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inter — Cobrança Automatizada</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+      color: white;
+      padding: 60px 40px 50px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    header h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 12px; }
+    header p { font-size: 1.1rem; opacity: 0.9; max-width: 560px; margin: 0 auto; }
+
+    /* ── Fluxo ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 40px 40px 0;
+      flex-wrap: wrap;
+    }
+    .flow-step {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: center;
+      width: 160px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .flow-step .icon { font-size: 2rem; margin-bottom: 8px; }
+    .flow-step .label { font-size: 13px; font-weight: 600; color: #333; }
+    .flow-arrow {
+      font-size: 22px;
+      color: #ff6b00;
+      padding: 0 8px;
+      font-weight: bold;
+    }
+
+    /* ── Container ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 40px 60px; }
+
+    /* ── Seção ── */
+    section { margin-top: 50px; }
+    section h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ff6b00;
+      border-bottom: 2px solid #ffe5cc;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border-top: 3px solid #ff6b00;
+    }
+    .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .card p { font-size: 14px; color: #555; }
+    .card .tag {
+      display: inline-block;
+      background: #fff3e6;
+      color: #ff6b00;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .card.required { border-top-color: #e53935; }
+    .card.required .tag { background: #ffebee; color: #e53935; }
+    .card.optional { border-top-color: #43a047; }
+    .card.optional .tag { background: #e8f5e9; color: #43a047; }
+
+    /* ── Tabela de funções ── */
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    thead { background: #ff6b00; color: white; }
+    th { padding: 14px 18px; text-align: left; font-size: 13px; font-weight: 600; }
+    td { padding: 14px 18px; font-size: 14px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fff8f3; }
+    .fn-name { font-family: 'Courier New', monospace; font-weight: 700; color: #d84315; font-size: 13px; }
+    .file-name { font-family: 'Courier New', monospace; font-size: 12px; background: #f5f5f5; padding: 2px 6px; border-radius: 4px; color: #555; }
+
+    /* ── Config box ── */
+    .config-box {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 12px;
+      padding: 28px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .config-box .key { color: #89b4fa; }
+    .config-box .value { color: #a6e3a1; }
+    .config-box .comment { color: #6c7086; font-style: italic; }
+    .config-box .highlight { color: #f38ba8; font-weight: bold; }
+
+    /* ── Checklist ── */
+    .checklist { list-style: none; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      font-size: 14px;
+    }
+    .checklist li .num {
+      background: #ff6b00;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .checklist li strong { display: block; font-weight: 600; }
+    .checklist li span { color: #666; }
+
+    /* ── Alerta ── */
+    .alert {
+      background: #fff3cd;
+      border-left: 4px solid #ff6b00;
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      font-size: 14px;
+      margin-top: 16px;
+    }
+    .alert strong { color: #d84315; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: #999;
+      font-size: 13px;
+      border-top: 1px solid #e8e8e8;
+      background: white;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────── HEADER ────────────────── -->
+<header>
+  <div class="badge">Skill Claude Code</div>
+  <h1>Inter — Cobrança Automatizada</h1>
+  <p>Gera boleto + PIX, recebe confirmação de pagamento e emite NFS-e automaticamente — sem intervenção humana.</p>
+</header>
+
+<!-- ────────────────── FLUXO ────────────────── -->
+<div class="flow">
+  <div class="flow-step">
+    <div class="icon">📋</div>
+    <div class="label">Gera boleto + PIX</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">📲</div>
+    <div class="label">Envia ao cliente</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">✅</div>
+    <div class="label">Cliente paga</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">🔔</div>
+    <div class="label">Webhook recebe</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">🧾</div>
+    <div class="label">NFS-e emitida</div>
+  </div>
+</div>
+
+<!-- ────────────────── CONTAINER ────────────────── -->
+<div class="container">
+
+  <!-- ── O que cada empresa precisa personalizar ── -->
+  <section>
+    <h2>🔧 O que cada empresa precisa personalizar</h2>
+    <div class="cards">
+
+      <div class="card required">
+        <h3>🏦 Credenciais Inter API</h3>
+        <p>Client ID e Client Secret obtidos ao criar a integração no Inter Empresas. Certificado mTLS (<code>.crt</code> + <code>.key</code>) baixado no mesmo momento — <strong>não pode ser recuperado depois.</strong></p>
+        <div class="tag">Obrigatório</div>
+      </div>
+
+      <div class="card required">
+        <h3>🌐 Servidor e domínio</h3>
+        <p>Qualquer VPS ou cloud (Oracle, DigitalOcean, AWS). O webhook precisa de uma URL HTTPS pública — configure nginx + Let's Encrypt com um subdomínio da empresa.</p>
+        <div class="tag">Obrigatório</div>
+      </div>
+
+      <div class="card required">
+        <h3>🧾 Acesso ao portal NFS-e</h3>
+        <p>CNPJ e senha do portal <code>nfse.gov.br</code> (Emissor Nacional). Empresas em municípios com portal próprio precisam de automação diferente — verificar antes.</p>
+        <div class="tag">Obrigatório</div>
+      </div>
+
+      <div class="card required">
+        <h3>🗂️ Lista de clientes</h3>
+        <p>Arquivo <code>clientes.json</code> com CNPJ, razão social, e-mail e CEP de cada cliente que receberá boleto. Sem isso, pagamentos não identificados não geram NFS-e.</p>
+        <div class="tag">Obrigatório</div>
+      </div>
+
+      <div class="card">
+        <h3>🏷️ Código do serviço (CTN)</h3>
+        <p>Código da atividade no portal NFS-e (ex: <code>17.06.01</code> para publicidade). Varia conforme o CNAE da empresa. Verificar no portal antes de configurar.</p>
+        <div class="tag">Personalizar</div>
+      </div>
+
+      <div class="card optional">
+        <h3>📱 Envio via WhatsApp</h3>
+        <p>Integração com Z-API, Baileys ou similar para enviar o boleto e a NFS-e ao cliente. Opcional — o sistema funciona sem isso, mas sem notificação automática ao cliente.</p>
+        <div class="tag">Opcional</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Funções do sistema ── -->
+  <section>
+    <h2>⚙️ Funções do sistema</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Função</th>
+          <th>Arquivo</th>
+          <th>O que faz</th>
+          <th>Entrada / Saída</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="fn-name">gerarBoleto()</span></td>
+          <td><span class="file-name">gerar-boleto.js</span></td>
+          <td>Cria boleto com PIX embutido via Inter API Cobrança v3. Usa mTLS + OAuth2 com cache de token.</td>
+          <td><strong>Entrada:</strong> CNPJ do pagador, valor, vencimento (opcional)<br><strong>Saída:</strong> nossoNumero, linhaDigitavel, pixCopiaECola</td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">obterToken()</span></td>
+          <td><span class="file-name">gerar-boleto.js</span></td>
+          <td>Obtém e cacheia token OAuth2 do Inter (válido 1h). Usa <code>client_id</code>, <code>client_secret</code> e os certificados mTLS.</td>
+          <td><strong>Saída:</strong> access_token (string)</td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">registrarWebhook()</span></td>
+          <td><span class="file-name">gerar-boleto.js</span></td>
+          <td>Cadastra a URL do webhook no Inter para receber notificações de pagamento. Executar uma vez na configuração inicial.</td>
+          <td><strong>CLI:</strong> <code>node gerar-boleto.js --webhook https://api.dominio.com/webhook/inter-pix</code></td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">consultarBoleto()</span></td>
+          <td><span class="file-name">gerar-boleto.js</span></td>
+          <td>Busca situação e detalhes de um boleto pelo <code>codigoSolicitacao</code>. Retorna <code>boleto</code> e <code>pix</code> com todos os dados.</td>
+          <td><strong>Entrada:</strong> codigoSolicitacao<br><strong>Saída:</strong> { cobranca, boleto, pix }</td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">POST /webhook/inter-pix</span></td>
+          <td><span class="file-name">webhook-server.js</span></td>
+          <td>Endpoint que recebe notificação do Inter quando um boleto é pago. Identifica o cliente, emite NFS-e e envia notificação.</td>
+          <td><strong>Trigger:</strong> Inter → HTTPS POST<br><strong>Ação:</strong> emitirNFSe() automático</td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">GET /health</span></td>
+          <td><span class="file-name">webhook-server.js</span></td>
+          <td>Health check do servidor. Testar se o HTTPS está funcionando após configurar nginx.</td>
+          <td><strong>Saída:</strong> <code>{ status: "ok" }</code></td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">emitirNFSe()</span></td>
+          <td><span class="file-name">emitir-nfse.js</span></td>
+          <td>Automação Playwright que acessa o portal nfse.gov.br, faz login e emite a NFS-e preenchendo todos os campos. Salva sessão para reusar login.</td>
+          <td><strong>Entrada:</strong> CNPJ do tomador, valor, descrição, competência<br><strong>Saída:</strong> { sucesso, pdf? }</td>
+        </tr>
+        <tr>
+          <td><span class="fn-name">node emitir-manual.js</span></td>
+          <td><span class="file-name">emitir-manual.js</span></td>
+          <td>CLI para emitir NFS-e manualmente sem aguardar pagamento de boleto. Útil para emissões avulsas ou reemissões.</td>
+          <td><strong>CLI:</strong> <code>node emitir-manual.js &lt;cnpj&gt; &lt;valor&gt; [descricao]</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── config.json comentado ── -->
+  <section>
+    <h2>📄 config.json — campos obrigatórios</h2>
+    <div class="config-box">
+      <span class="comment">// config.json — salvar no servidor, NUNCA no repositório</span><br>
+      {<br>
+      &nbsp;&nbsp;<span class="key">"portal"</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"cnpj"</span>: <span class="highlight">"XX.XXX.XXX/0001-XX"</span>, <span class="comment">// CNPJ da empresa no portal NFS-e</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"senha"</span>: <span class="highlight">"SUA_SENHA"</span> <span class="comment">// senha do portal nfse.gov.br</span><br>
+      &nbsp;&nbsp;},<br>
+      &nbsp;&nbsp;<span class="key">"servico"</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"ctn_busca"</span>: <span class="value">"publicidade"</span>, <span class="comment">// palavra para buscar no campo CTN</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"ctn_opcao"</span>: <span class="value">"17.06.01"</span>, <span class="comment">// código exato que aparece na lista</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"descricao_padrao"</span>: <span class="value">"Serviços conforme contrato"</span><br>
+      &nbsp;&nbsp;},<br>
+      &nbsp;&nbsp;<span class="key">"notificacao"</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"numero_whatsapp"</span>: <span class="value">"5531XXXXXXXXX"</span> <span class="comment">// seu número para alertas internos</span><br>
+      &nbsp;&nbsp;},<br>
+      &nbsp;&nbsp;<span class="key">"inter"</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"client_id"</span>: <span class="highlight">"UUID_DO_INTER_EMPRESAS"</span>,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"client_secret"</span>: <span class="highlight">"UUID_DO_INTER_EMPRESAS"</span>,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"cert_path"</span>: <span class="value">"/caminho/inter-cert.crt"</span>, <span class="comment">// do ZIP Inter_API-Chave_e_Certificado.zip</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"key_path"</span>: <span class="value">"/caminho/inter-key.key"</span>, <span class="comment">// do mesmo ZIP — baixar só uma vez!</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"webhook_secret"</span>: <span class="value">""</span> <span class="comment">// opcional: HMAC secret para validar webhooks</span><br>
+      &nbsp;&nbsp;}<br>
+      }
+    </div>
+    <div class="alert">
+      <strong>⚠️ Atenção:</strong> O arquivo <code>Inter API_Chave.key</code> (chave privada mTLS) só pode ser baixado uma vez no Inter Empresas. Se perder, crie uma nova integração e baixe novamente.
+    </div>
+  </section>
+
+  <!-- ── Passo a passo ── -->
+  <section>
+    <h2>🚀 Passo a passo de implantação</h2>
+    <ul class="checklist">
+      <li>
+        <div class="num">1</div>
+        <div>
+          <strong>Criar integração no Inter Empresas</strong>
+          <span>Login via QR code → Área do Desenvolvedor → Nova Integração. Selecionar escopos: API Cobrança (emitir + consultar) e API Pix (cobranças + webhooks).</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">2</div>
+        <div>
+          <strong>Baixar ZIP de certificados imediatamente</strong>
+          <span>Clicar em "Baixar certificado" na tela da integração. Salvar <code>Inter API_Certificado.crt</code> e <code>Inter API_Chave.key</code> em local seguro. Anotar Client ID e Client Secret.</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">3</div>
+        <div>
+          <strong>Configurar servidor HTTPS</strong>
+          <span>Criar subdomínio DNS (ex: <code>api.empresa.com</code>), instalar nginx + certbot, liberar portas 80/443 no firewall da cloud.</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">4</div>
+        <div>
+          <strong>Enviar arquivos e configurar</strong>
+          <span>Copiar <code>cert.crt</code>, <code>key.key</code> e os arquivos <code>.js</code> para o servidor. Criar <code>config.json</code> com as credenciais e <code>clientes.json</code> com os dados dos clientes.</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">5</div>
+        <div>
+          <strong>Registrar webhook no Inter</strong>
+          <span><code>node gerar-boleto.js --webhook https://api.empresa.com/webhook/inter-pix</code></span>
+        </div>
+      </li>
+      <li>
+        <div class="num">6</div>
+        <div>
+          <strong>Testar geração de boleto</strong>
+          <span><code>node gerar-boleto.js &lt;cnpj&gt; 2.50 "Teste"</code> — verificar retorno de nossoNumero, linhaDigitavel e pixCopiaECola.</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">7</div>
+        <div>
+          <strong>Testar NFS-e manual</strong>
+          <span><code>node emitir-manual.js &lt;cnpj&gt; 100.00 "Teste de emissão"</code> — verificar se o portal nfse.gov.br emite corretamente com as credenciais configuradas.</span>
+        </div>
+      </li>
+      <li>
+        <div class="num">8</div>
+        <div>
+          <strong>Teste end-to-end</strong>
+          <span>Gerar boleto real de R$ 2,50 e pagar via PIX. Confirmar que o webhook recebe o evento e que a NFS-e é emitida automaticamente.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Compatibilidade ── -->
+  <section>
+    <h2>🔍 Verificar antes de implantar</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>🏛️ Portal NFS-e</h3>
+        <p>Esta skill usa o <strong>Emissor Nacional</strong> (<code>nfse.gov.br</code>). Municípios com portal próprio (ex: BH usa BHISS) precisam de automação Playwright diferente — verificar qual portal a empresa usa antes de começar.</p>
+      </div>
+      <div class="card">
+        <h3>🏦 Banco Inter obrigatório</h3>
+        <p>A integração via API Cobrança v3 + mTLS é exclusiva do Banco Inter. Para outros bancos (Itaú, Bradesco, Sicoob etc.) os endpoints, escopos e forma de autenticação são completamente diferentes.</p>
+      </div>
+      <div class="card">
+        <h3>📦 Dependências</h3>
+        <p>Node.js 18+ no servidor, <code>playwright</code> instalado (<code>npm install playwright && npx playwright install chromium</code>). Nenhuma outra dependência externa — usa apenas módulos nativos do Node.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ────────────────── FOOTER ────────────────── -->
+<footer>
+  Skill criada por Kahu Marketing · Claude Code · Inter API Cobrança v3 · nfse.gov.br Emissor Nacional
+</footer>
+
+</body>
+</html>
